@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Ayı Bobi Voleybol">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="65%" stop-color="#e0f2fe"/>
+      <stop offset="100%" stop-color="#fef3c7"/>
+    </linearGradient>
+    <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fcd34d"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <!-- Background -->
+  <rect width="512" height="512" rx="108" fill="url(#sky)"/>
+  <!-- Sun -->
+  <circle cx="104" cy="108" r="54" fill="#fde047" opacity="0.4"/>
+  <circle cx="104" cy="108" r="34" fill="#fde047"/>
+  <!-- Sand floor -->
+  <rect y="392" width="512" height="120" fill="url(#sand)"/>
+  <path d="M0 392 Q256 362 512 392 L512 420 L0 420 Z" fill="#fde68a"/>
+  <!-- Bobi ears -->
+  <circle cx="164" cy="212" r="46" fill="#b06d3b" stroke="#8c4f24" stroke-width="10"/>
+  <circle cx="164" cy="212" r="24" fill="#f9a8d4"/>
+  <circle cx="348" cy="212" r="46" fill="#b06d3b" stroke="#8c4f24" stroke-width="10"/>
+  <circle cx="348" cy="212" r="24" fill="#f9a8d4"/>
+  <!-- Bobi jersey shoulders -->
+  <ellipse cx="256" cy="436" rx="126" ry="86" fill="#f97316" stroke="#c2410c" stroke-width="10"/>
+  <ellipse cx="256" cy="432" rx="68" ry="52" fill="#ffedd5"/>
+  <!-- Bobi head -->
+  <ellipse cx="256" cy="292" rx="116" ry="98" fill="#b06d3b" stroke="#8c4f24" stroke-width="10"/>
+  <!-- Headband -->
+  <clipPath id="headClip">
+    <ellipse cx="256" cy="292" rx="112" ry="94"/>
+  </clipPath>
+  <g clip-path="url(#headClip)">
+    <rect x="130" y="226" width="252" height="32" fill="#ef4444"/>
+    <rect x="130" y="238" width="252" height="8" fill="#ffffff"/>
+  </g>
+  <!-- Snout -->
+  <ellipse cx="256" cy="328" rx="48" ry="36" fill="#f5d7b2"/>
+  <!-- Cheeks -->
+  <ellipse cx="192" cy="316" rx="22" ry="14" fill="#fb7185" opacity="0.45"/>
+  <ellipse cx="320" cy="316" rx="22" ry="14" fill="#fb7185" opacity="0.45"/>
+  <!-- Nose -->
+  <ellipse cx="256" cy="312" rx="19" ry="14" fill="#3b1d0a"/>
+  <ellipse cx="250" cy="307" rx="7" ry="4" fill="#ffffff" opacity="0.55"/>
+  <!-- Eyes -->
+  <circle cx="212" cy="286" r="14" fill="#0f172a"/>
+  <circle cx="207" cy="281" r="5" fill="#ffffff"/>
+  <circle cx="300" cy="286" r="14" fill="#0f172a"/>
+  <circle cx="295" cy="281" r="5" fill="#ffffff"/>
+  <!-- Smile -->
+  <path d="M256 326 L256 338 M236 338 Q246 352 256 338 Q266 352 276 338" fill="none" stroke="#3b1d0a" stroke-width="8" stroke-linecap="round"/>
+  <!-- Volleyball -->
+  <g transform="translate(384,126)">
+    <circle r="66" fill="#fffdf9" stroke="#92400e" stroke-width="7"/>
+    <clipPath id="ballClip">
+      <circle r="62"/>
+    </clipPath>
+    <g clip-path="url(#ballClip)">
+      <path d="M-66 -16 Q0 -58 66 -6 L66 -66 L-66 -66 Z" fill="#fbbf24"/>
+      <path d="M-66 18 Q-10 6 20 66 L-66 66 Z" fill="#38bdf8"/>
+      <path d="M6 6 Q36 -6 66 28 L66 66 L16 66 Z" fill="#fb7185"/>
+    </g>
+    <circle cx="-22" cy="-22" r="14" fill="#ffffff" opacity="0.45"/>
+  </g>
+</svg>

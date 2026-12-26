@@ -25,7 +25,7 @@
           <p class="subtitle">Zamanla, pas at, ödülleri topla!</p>
         </div>
         <button id="playerPillBtn" type="button" class="player-pill" title="Oyuncu adını değiştir">
-          <span>Oyuncu: <strong id="headerPlayerName">Ala</strong></span>
+          <span><strong id="headerPlayerName">Ala</strong></span>
           <span aria-hidden="true">✏️</span>
         </button>
       </div>
@@ -44,14 +44,14 @@
           <strong id="streakVal" class="stat-num">0</strong>
         </div>
         <div class="stat-pill stat-pill-reward">
-          <span class="stat-label">🎁 Ödül</span>
+          <span class="stat-label">🎁</span>
           <strong id="rewardsCountVal" class="stat-num">0/16</strong>
         </div>
       </div>
 
       <div class="header-actions">
         <button id="openStudioBtn" type="button" class="btn btn-primary btn-studio">
-          🎨 Atölye &amp; Ödüller
+          🎨 Atölye
           <span id="studioNewBadge" class="new-badge hidden">YENİ!</span>
         </button>
         <button id="mobileBoardBtn" type="button" class="btn btn-secondary mobile-only">
@@ -70,8 +70,8 @@
     <main class="main-grid">
       <!-- Left / Game Column -->
       <section class="game-column" aria-label="Oyun Alanı">
-        <!-- Next Reward Progress Strip -->
-        <div id="nextRewardStrip" class="next-reward-strip">
+        <!-- Next Reward Progress Strip (clickable to jump to Ödül Yolu) -->
+        <button id="nextRewardStrip" type="button" class="next-reward-strip" title="Ödül yolunu görmek için dokun">
           <div class="next-reward-head">
             <span id="nextRewardLabel" class="next-reward-label">🎁 Sıradaki Ödül yükleniyor...</span>
             <span id="nextRewardProgressText" class="next-reward-fraction">0/3</span>
@@ -79,7 +79,7 @@
           <div class="progress-track">
             <div id="nextRewardFill" class="progress-fill" style="width: 0%;"></div>
           </div>
-        </div>
+        </button>
 
         <!-- Game Stage -->
         <div id="stageContainer" class="stage-container">
@@ -93,53 +93,6 @@
               <span id="unlockToastDesc">Ödül kazanıldı</span>
             </div>
           </div>
-
-          <!-- Game Over / Unlock Showcase Card -->
-          <div id="gameOverOverlay" class="gameover-overlay hidden" role="dialog" aria-label="Tur Özeti">
-            <div class="gameover-card">
-              <div id="goBadge" class="go-badge">Tur Bitti! 🐻</div>
-              <h2 id="goTitle">Harika Denemeydi!</h2>
-              <p id="goMessage" class="go-message">Olsun Ala! Daha iyisini yapabilirsin! 💛</p>
-
-              <div class="go-stats-grid">
-                <div class="go-stat-box">
-                  <span>Skor</span>
-                  <strong id="goScore">0</strong>
-                </div>
-                <div class="go-stat-box">
-                  <span>Rekor</span>
-                  <strong id="goBest">0</strong>
-                </div>
-                <div class="go-stat-box">
-                  <span>Mükemmel</span>
-                  <strong id="goPerfects">0</strong>
-                </div>
-              </div>
-
-              <!-- Newly unlocked rewards in this round -->
-              <div id="goUnlocksBox" class="go-unlocks-box hidden">
-                <div class="go-unlocks-title">🎉 Bu Turda Açılan Ödüller!</div>
-                <div id="goUnlocksList" class="go-unlocks-list"></div>
-                <button id="goWearBtn" type="button" class="btn btn-accent btn-full">
-                  ✨ Hemen Giydir!
-                </button>
-              </div>
-
-              <div class="go-name-row">
-                <label for="goNameInput">Oyuncu Adı:</label>
-                <input id="goNameInput" type="text" maxlength="16" placeholder="Ala" />
-              </div>
-
-              <div class="go-actions">
-                <button id="goOpenStudioBtn" type="button" class="btn btn-secondary">
-                  🎨 Atölye
-                </button>
-                <button id="goReplayBtn" type="button" class="btn btn-primary btn-lg">
-                  🏐 Tekrar Oyna
-                </button>
-              </div>
-            </div>
-          </div>
         </div>
 
         <p class="controls-hint">
@@ -147,13 +100,18 @@
         </p>
       </section>
 
-      <!-- Right / Side Column -->
+      <!-- Right Side Column (Docked on desktop, modal sheet on phone/tablet/landscape) -->
       <aside id="sideColumn" class="side-column" aria-label="Skor Tablosu ve Ödüller">
         <div class="side-card">
+          <div class="side-sheet-header mobile-only">
+            <strong>🏆 Skorlar &amp; Ödüller</strong>
+            <button id="closeSideBtn" type="button" class="btn btn-secondary btn-sm">✕ Kapat</button>
+          </div>
+
           <!-- Side Panel Switcher -->
           <div class="side-tabs" role="tablist">
             <button type="button" class="side-tab active" data-side-tab="board" role="tab" aria-selected="true">
-              🏆 Skor Tablosu
+              🏆 Skorlar
             </button>
             <button type="button" class="side-tab" data-side-tab="rewards" role="tab" aria-selected="false">
               🎁 Ödül Yolu
@@ -218,6 +176,53 @@
     </main>
   </div>
 
+  <!-- Game Over / Unlock Showcase Card (top-level so never clipped on short screens) -->
+  <div id="gameOverOverlay" class="gameover-overlay hidden" role="dialog" aria-modal="true" aria-label="Tur Özeti">
+    <div class="gameover-card">
+      <div id="goBadge" class="go-badge">Tur Bitti! 🐻</div>
+      <h2 id="goTitle">Harika Denemeydi!</h2>
+      <p id="goMessage" class="go-message">Olsun Ala! Daha iyisini yapabilirsin! 💛</p>
+
+      <div class="go-stats-grid">
+        <div class="go-stat-box">
+          <span>Skor</span>
+          <strong id="goScore">0</strong>
+        </div>
+        <div class="go-stat-box">
+          <span>Rekor</span>
+          <strong id="goBest">0</strong>
+        </div>
+        <div class="go-stat-box">
+          <span>Mükemmel</span>
+          <strong id="goPerfects">0</strong>
+        </div>
+      </div>
+
+      <!-- Newly unlocked rewards in this round -->
+      <div id="goUnlocksBox" class="go-unlocks-box hidden">
+        <div class="go-unlocks-title">🎉 Bu Turda Açılan Ödüller!</div>
+        <div id="goUnlocksList" class="go-unlocks-list"></div>
+        <button id="goWearBtn" type="button" class="btn btn-accent btn-full">
+          ✨ Hemen Giydir!
+        </button>
+      </div>
+
+      <div class="go-name-row">
+        <label for="goNameInput">Oyuncu Adı:</label>
+        <input id="goNameInput" type="text" maxlength="16" placeholder="Ala" />
+      </div>
+
+      <div class="go-actions">
+        <button id="goOpenStudioBtn" type="button" class="btn btn-secondary">
+          🎨 Atölye
+        </button>
+        <button id="goReplayBtn" type="button" class="btn btn-primary btn-lg">
+          🏐 Tekrar Oyna
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Player Name Quick Modal -->
   <div id="playerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Oyuncu Adı">
     <div class="modal-small">
@@ -237,29 +242,34 @@
       <div class="studio-header">
         <div class="studio-title-wrap">
           <h2>🎨 Bobi Atölyesi</h2>
-          <span id="studioProgressPill" class="studio-progress-pill">🎁 0/16 Ödül Açık</span>
+          <span id="studioProgressPill" class="studio-progress-pill">🎁 0/16 Açık</span>
         </div>
         <div class="studio-header-actions">
-          <button id="studioRandomBtn" type="button" class="btn btn-secondary">🎲 Rastgele</button>
-          <button id="studioDoneBtn" type="button" class="btn btn-primary">✓ Tamam</button>
+          <button id="studioRandomBtn" type="button" class="btn btn-secondary btn-sm">🎲 Rastgele</button>
+          <button id="studioDoneBtn" type="button" class="btn btn-primary btn-sm">✓ Tamam</button>
         </div>
       </div>
 
       <div class="studio-body">
-        <!-- Live Preview Column -->
+        <!-- Pinned Live Preview Column -->
         <div class="studio-preview-col">
           <div class="studio-preview-frame">
             <canvas id="previewCanvas" class="preview-canvas" aria-label="Bobi Canlı Önizleme"></canvas>
           </div>
-          <div id="studioSpeech" class="studio-speech">
-            Hazırsan kombinini seç Ala! 🐻✨
+          <div class="studio-speech-wrap">
+            <div id="studioSpeech" class="studio-speech">
+              Hazırsan kombinini seç Ala! 🐻✨
+            </div>
+            <button id="studioRoadmapBtn" type="button" class="studio-roadmap-link hidden">
+              🎯 Ödül Yolunu Gör
+            </button>
           </div>
           <div class="studio-hint">
-            Kilitli eşyalara dokunup nasıl açıldığını görebilirsin 🔒
+            Kilitli eşyalara dokunup hedefini görebilirsin 🔒
           </div>
         </div>
 
-        <!-- Category Tabs & Options Column -->
+        <!-- Category Tabs & Smoothly Scrollable Options Column -->
         <div class="studio-controls-col">
           <div id="studioTabStrip" class="studio-tabs" role="tablist"></div>
           <div id="studioOptionsArea" class="studio-options-area"></div>

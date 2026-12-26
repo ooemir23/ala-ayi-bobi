@@ -20,6 +20,7 @@
   const soundIcon = document.getElementById('soundIcon');
   const restartBtn = document.getElementById('restartBtn');
 
+  const nextRewardStrip = document.getElementById('nextRewardStrip');
   const nextRewardLabel = document.getElementById('nextRewardLabel');
   const nextRewardProgressText = document.getElementById('nextRewardProgressText');
   const nextRewardFill = document.getElementById('nextRewardFill');
@@ -48,6 +49,7 @@
   const goReplayBtn = document.getElementById('goReplayBtn');
 
   const sideColumn = document.getElementById('sideColumn');
+  const closeSideBtn = document.getElementById('closeSideBtn');
   const sideTabs = document.querySelectorAll('.side-tab');
   const sideBoardView = document.getElementById('sideBoardView');
   const sideRewardsView = document.getElementById('sideRewardsView');
@@ -76,6 +78,7 @@
   const previewCanvas = document.getElementById('previewCanvas');
   const pCtx = previewCanvas.getContext('2d');
   const studioSpeech = document.getElementById('studioSpeech');
+  const studioRoadmapBtn = document.getElementById('studioRoadmapBtn');
   const studioTabStrip = document.getElementById('studioTabStrip');
   const studioOptionsArea = document.getElementById('studioOptionsArea');
 
@@ -533,13 +536,23 @@
   let w = 640;
   let h = 520;
   let dpr = 1;
+  let sceneScale = 1;
   let cx = 320;
   let groundY = 468;
   let pawY = 374;
-  let ballRadius = 24;
+  let ballRadius = 22;
 
-  let pw = 280;
-  let ph = 290;
+  let pw = 240;
+  let ph = 240;
+  let pScale = 0.85;
+
+  function idleBallY() {
+    return pawY - Math.round(44 * sceneScale);
+  }
+
+  function isSheetMode() {
+    return window.innerWidth <= 959 || window.innerHeight <= 519;
+  }
 
   const ball = {
     x: 320,
@@ -564,10 +577,14 @@
   };
 
   const speech = { text: '', pop: 1 };
-  function say(text) {
+  function say(text, isLockAlert) {
     speech.text = text;
     speech.pop = 0;
-    if (studioOpen) studioSpeech.textContent = text;
+    if (studioOpen) {
+      studioSpeech.textContent = text;
+      studioSpeech.classList.toggle('lock-alert', Boolean(isLockAlert));
+      studioRoadmapBtn.classList.toggle('hidden', !isLockAlert);
+    }
   }
 
   const particles = [];
@@ -599,32 +616,37 @@
   // Canvas resizing
   function updateMainLayout() {
     const rect = stageContainer.getBoundingClientRect();
-    w = Math.max(280, Math.round(rect.width || 640));
-    h = Math.max(360, Math.round(rect.height || 520));
+    w = Math.max(240, Math.round(rect.width || 640));
+    h = Math.max(180, Math.round(rect.height || 520));
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+    sceneScale = Math.max(0.55, Math.min(1.12, Math.min(w / 440, h / 420)));
     cx = w / 2;
-    groundY = h - 50;
-    pawY = groundY - 94;
-    ballRadius = w < 440 ? 20 : 24;
+    groundY = Math.round(h - Math.max(24, 44 * sceneScale));
+    pawY = Math.round(groundY - Math.round(86 * sceneScale));
+    ballRadius = Math.max(14, Math.round(22 * sceneScale));
 
     if (state === 'ready') {
       ball.x = cx;
-      ball.y = pawY - 4;
+      ball.y = idleBallY();
     }
   }
 
   function updatePreviewLayout() {
-    const rect = previewCanvas.parentElement.getBoundingClientRect();
-    pw = Math.max(200, Math.round(rect.width || 280));
-    ph = Math.max(180, Math.round(rect.height || 290));
+    const frameEl = previewCanvas.parentElement;
+    if (!frameEl) return;
+    const rect = frameEl.getBoundingClientRect();
+    if (rect.width < 10 || rect.height < 10) return;
+    pw = Math.round(rect.width);
+    ph = Math.round(rect.height);
     const pdpr = Math.min(window.devicePixelRatio || 1, 2);
     previewCanvas.width = Math.round(pw * pdpr);
     previewCanvas.height = Math.round(ph * pdpr);
     pCtx.setTransform(pdpr, 0, 0, pdpr, 0, 0);
+    pScale = Math.max(0.42, Math.min(0.95, Math.min(pw / 250, ph / 240)));
   }
 
   // Reward & daily mission evaluation
@@ -895,17 +917,17 @@
   }
 
   function launchBall(isPerfect, isFirstToss) {
-    const g = currentGravity();
-    const minApex = 68;
-    const maxApex = 110;
+    const g = currentGravity() * Math.max(0.75, Math.min(1.05, sceneScale + 0.1));
+    const minApex = Math.max(32, Math.round(h * 0.14));
+    const maxApex = Math.max(minApex + 16, Math.round(h * 0.24));
     const apexY = minApex + Math.random() * (maxApex - minApex);
-    const rise = Math.max(115, pawY - apexY);
+    const rise = Math.max(Math.round(70 * sceneScale), pawY - apexY);
     const speed = Math.sqrt(2 * g * rise) * (isPerfect ? 1.03 : 1.0);
 
     ball.vy = -speed;
     ball.squash = isFirstToss ? 0.18 : isPerfect ? 0.34 : 0.24;
     ball.spin = (Math.random() < 0.5 ? -1 : 1) * (isPerfect ? 5.2 : 3.4);
-    ball.swayAmp = isFirstToss ? 14 : Math.min(44, 16 + score * 0.8);
+    ball.swayAmp = (isFirstToss ? 12 : Math.min(38, 14 + score * 0.7)) * sceneScale;
     ball.swayPhase = Math.random() * Math.PI * 2;
   }
 
@@ -990,7 +1012,7 @@
     whiffCooldownUntil = 0;
 
     ball.x = cx;
-    ball.y = pawY - 4;
+    ball.y = idleBallY();
     ball.vy = 0;
     ball.angle = 0;
     ball.spin = 1.5;
@@ -1112,7 +1134,7 @@
   }
 
   function handleTap() {
-    if (studioOpen || !playerModal.classList.contains('hidden')) return;
+    if (studioOpen || !playerModal.classList.contains('hidden') || sideColumn.classList.contains('sheet-open')) return;
     ensureAudio();
 
     if (state === 'ready') {
@@ -1130,11 +1152,13 @@
     if (now < whiffCooldownUntil) return;
 
     const sp = getSpeedCfg();
+    const perfWin = Math.max(18, sp.perfectDist * sceneScale);
+    const goodWin = Math.max(46, sp.goodDist * sceneScale);
     const dy = ball.y - pawY;
     const dist = Math.abs(dy);
-    const isPerfect = ball.vy > 0 && dist <= sp.perfectDist;
+    const isPerfect = ball.vy > 0 && dist <= perfWin;
     const isGood =
-      (ball.vy > 0 && dist <= sp.goodDist) ||
+      (ball.vy > 0 && dist <= goodWin) ||
       (ball.vy > 0 && ball.y > pawY && ball.y < groundY - ballRadius + 2);
 
     if (isPerfect || isGood) {
@@ -1173,7 +1197,7 @@
 
       spawnParticles(particles, ball.x, ball.y + ballRadius * 0.3, null, isPerfect ? 16 : 9);
       spawnPopup(
-        isPerfect ? 'MÜKEMMEL! ✨' : dist <= sp.goodDist * 0.68 ? 'HARİKA!' : 'GÜZEL!',
+        isPerfect ? 'MÜKEMMEL! ✨' : dist <= goodWin * 0.68 ? 'HARİKA!' : 'GÜZEL!',
         ball.x,
         ball.y - ballRadius - 12,
         isPerfect ? '#10b981' : '#f59e0b'
@@ -1219,18 +1243,54 @@
     { id: 'fx', label: '✨ Efekt' }
   ];
 
+  function switchSideTab(target) {
+    sideTabs.forEach((t) => {
+      const isA = t.dataset.sideTab === target;
+      t.classList.toggle('active', isA);
+      t.setAttribute('aria-selected', String(isA));
+    });
+    sideBoardView.classList.toggle('hidden', target !== 'board');
+    sideRewardsView.classList.toggle('hidden', target !== 'rewards');
+    sideDailyView.classList.toggle('hidden', target !== 'daily');
+  }
+
+  function openSideSheet(tabId) {
+    if (tabId) switchSideTab(tabId);
+    renderSideViews();
+    if (isSheetMode()) {
+      sideColumn.classList.add('sheet-open');
+      if (state === 'playing') pausedFromPlaying = true;
+    }
+    ensureAudio();
+    playPop();
+  }
+
+  function closeSideSheet() {
+    if (!sideColumn.classList.contains('sheet-open')) return;
+    sideColumn.classList.remove('sheet-open');
+    if (pausedFromPlaying && state === 'playing' && !studioOpen) {
+      pausedFromPlaying = false;
+      ball.y = Math.min(ball.y, pawY - Math.round(40 * sceneScale));
+      ball.vy = Math.min(ball.vy, -190);
+    }
+    playPop();
+  }
+
   function openStudio(open) {
     studioOpen = open;
     if (studioOpen) {
+      sideColumn.classList.remove('sheet-open');
       if (state === 'playing') pausedFromPlaying = true;
       app.unseenRewardCount = 0;
       saveAppState();
       updateHud();
       studioModal.classList.remove('hidden');
-      updatePreviewLayout();
+      requestAnimationFrame(() => updatePreviewLayout());
       renderStudioTabs();
       renderStudioOptions();
       studioSpeech.textContent = `Harika kombinler seni bekliyor ${getPlayerName()}! 🐻✨`;
+      studioSpeech.classList.remove('lock-alert');
+      studioRoadmapBtn.classList.add('hidden');
       previewTrailTimer = 1.4;
       ensureAudio();
       playPop();
@@ -1238,8 +1298,8 @@
       studioModal.classList.add('hidden');
       if (pausedFromPlaying && state === 'playing') {
         pausedFromPlaying = false;
-        ball.y = Math.min(ball.y, pawY - 40);
-        ball.vy = Math.min(ball.vy, -210);
+        ball.y = Math.min(ball.y, pawY - Math.round(40 * sceneScale));
+        ball.vy = Math.min(ball.vy, -190);
       }
       renderSideViews();
       updateHud();
@@ -1274,6 +1334,7 @@
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'opt-chip' + (active ? ' active' : '') + (!unlocked ? ' locked' : '');
+    btn.setAttribute('aria-pressed', String(active));
 
     const top = document.createElement('span');
     top.className = 'opt-chip-top';
@@ -1286,26 +1347,38 @@
     const lbl = document.createElement('span');
     lbl.textContent = label;
     top.appendChild(lbl);
+    if (active) {
+      const ck = document.createElement('span');
+      ck.className = 'opt-chip-check';
+      ck.textContent = '✓';
+      top.appendChild(ck);
+    }
     btn.appendChild(top);
 
     if (!unlocked && reward) {
+      const prog = getRewardProgress(reward, score, perfectStreak);
       const lr = document.createElement('span');
       lr.className = 'lock-req';
-      lr.textContent = `🔒 ${reward.reqLabel}`;
+      lr.textContent = `🔒 ${reward.reqLabel} (${prog.cur}/${prog.max})`;
       btn.appendChild(lr);
     }
 
     btn.addEventListener('click', () => {
       if (!unlocked) {
         playLockedBump();
-        say(pickLine('locked', { req: reward ? reward.reqLabel : 'özel hedef' }));
+        btn.classList.remove('shake');
+        void btn.offsetWidth;
+        btn.classList.add('shake');
+        const prog = reward ? getRewardProgress(reward, score, perfectStreak) : null;
+        const reqTxt = reward ? `${reward.reqLabel} (${prog.cur}/${prog.max})` : 'özel hedef';
+        say(`🔒 "${label}" için ${reqTxt} gerekiyor ${getPlayerName()}! Kolayca yaparsın! 💪`, true);
         bobi.earWiggle = 0.28;
         return;
       }
       app.custom[key] = value;
       saveAppState();
       renderStudioOptions();
-      if (reactKey) say(pickLine(reactKey));
+      if (reactKey) say(pickLine(reactKey), false);
       triggerPreviewEffect(previewKind || key);
       playPop();
     });
@@ -1323,6 +1396,7 @@
   }
 
   function renderStudioOptions() {
+    const prevScroll = studioOptionsArea.scrollTop;
     studioOptionsArea.innerHTML = '';
 
     if (activeStudioTab === 'bear') {
@@ -1374,35 +1448,13 @@
       studioOptionsArea.appendChild(stSec);
 
       const colSec = makeSectionEl('Kıyafet Rengi');
-      const colRow = document.createElement('div');
-      colRow.className = 'color-swatch-row';
+      const colGrid = document.createElement('div');
+      colGrid.className = 'opt-grid';
       Object.keys(D.OUTFIT_COLORS).forEach((id) => {
         const c = D.OUTFIT_COLORS[id];
-        const unlocked = isUnlocked('outfitColor', id);
-        const reward = !unlocked ? findRewardForItem('outfitColor', id) : null;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.title = unlocked ? c.label : `${c.label} (🔒 ${reward ? reward.reqLabel : ''})`;
-        btn.setAttribute('aria-label', btn.title);
-        btn.className = 'color-dot-btn' + (app.custom.outfitColor === id ? ' active' : '') + (!unlocked ? ' locked' : '');
-        btn.style.backgroundColor = c.main;
-        if (!unlocked) btn.textContent = '🔒';
-        btn.addEventListener('click', () => {
-          if (!unlocked) {
-            playLockedBump();
-            say(pickLine('locked', { req: reward ? reward.reqLabel : 'özel hedef' }));
-            return;
-          }
-          app.custom.outfitColor = id;
-          saveAppState();
-          renderStudioOptions();
-          say(pickLine('reactOutfit'));
-          triggerPreviewEffect('outfit');
-          playPop();
-        });
-        colRow.appendChild(btn);
+        colGrid.appendChild(makeOptChip('outfitColor', id, c.label, 'reactOutfit', 'outfit', c.main));
       });
-      colSec.appendChild(colRow);
+      colSec.appendChild(colGrid);
       studioOptionsArea.appendChild(colSec);
     } else if (activeStudioTab === 'acc') {
       const hatSec = makeSectionEl('Şapka & Saç Aksesuarı');
@@ -1477,6 +1529,8 @@
       spSec.appendChild(spGrid);
       studioOptionsArea.appendChild(spSec);
     }
+
+    studioOptionsArea.scrollTop = prevScroll;
   }
 
   function randomizeUnlocked() {
@@ -1526,15 +1580,30 @@
     }
   });
 
+  // Safe backdrop dismissal (prevents accidental close while touch scrolling)
+  function bindBackdropClose(el, onClose) {
+    let downOnBackdrop = false;
+    el.addEventListener('pointerdown', (e) => {
+      downOnBackdrop = e.target === el;
+    });
+    el.addEventListener('click', (e) => {
+      if (downOnBackdrop && e.target === el) {
+        onClose();
+      }
+      downOnBackdrop = false;
+    });
+  }
+
   window.addEventListener('keydown', (e) => {
     if (e.code === 'Escape') {
-      if (studioOpen) { e.preventDefault(); openStudio(false); }
-      else if (!playerModal.classList.contains('hidden')) { e.preventDefault(); playerModal.classList.add('hidden'); }
+      if (!playerModal.classList.contains('hidden')) { e.preventDefault(); playerModal.classList.add('hidden'); }
+      else if (studioOpen) { e.preventDefault(); openStudio(false); }
+      else if (sideColumn.classList.contains('sheet-open')) { e.preventDefault(); closeSideSheet(); }
       return;
     }
     const tag = (document.activeElement && document.activeElement.tagName) || '';
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-    if (studioOpen || !playerModal.classList.contains('hidden')) return;
+    if (studioOpen || !playerModal.classList.contains('hidden') || sideColumn.classList.contains('sheet-open')) return;
     if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'Enter') {
       if (e.code === 'Enter' && document.activeElement && document.activeElement.tagName === 'BUTTON') return;
       e.preventDefault();
@@ -1545,9 +1614,14 @@
   openStudioBtn.addEventListener('click', () => openStudio(true));
   studioDoneBtn.addEventListener('click', () => openStudio(false));
   studioRandomBtn.addEventListener('click', randomizeUnlocked);
-  studioModal.addEventListener('click', (e) => {
-    if (e.target === studioModal) openStudio(false);
+  studioRoadmapBtn.addEventListener('click', () => {
+    openStudio(false);
+    openSideSheet('rewards');
   });
+  bindBackdropClose(studioModal, () => openStudio(false));
+  bindBackdropClose(sideColumn, closeSideSheet);
+  closeSideBtn.addEventListener('click', closeSideSheet);
+  nextRewardStrip.addEventListener('click', () => openSideSheet('rewards'));
 
   goOpenStudioBtn.addEventListener('click', () => openStudio(true));
   goReplayBtn.addEventListener('click', () => resetGame(true));
@@ -1569,20 +1643,12 @@
   });
 
   mobileBoardBtn.addEventListener('click', () => {
-    sideColumn.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    openSideSheet('board');
   });
 
   sideTabs.forEach((tab) => {
     tab.addEventListener('click', () => {
-      const target = tab.dataset.sideTab;
-      sideTabs.forEach((t) => {
-        const isA = t === tab;
-        t.classList.toggle('active', isA);
-        t.setAttribute('aria-selected', String(isA));
-      });
-      sideBoardView.classList.toggle('hidden', target !== 'board');
-      sideRewardsView.classList.toggle('hidden', target !== 'rewards');
-      sideDailyView.classList.toggle('hidden', target !== 'daily');
+      switchSideTab(tab.dataset.sideTab);
       playPop();
     });
   });
@@ -1622,9 +1688,7 @@
     say(`Merhaba ${getPlayerName()}! Hadi oynayalım! 🐻`);
     playPop();
   });
-  playerModal.addEventListener('click', (e) => {
-    if (e.target === playerModal) playerModal.classList.add('hidden');
-  });
+  bindBackdropClose(playerModal, () => playerModal.classList.add('hidden'));
 
   soundBtn.addEventListener('click', () => {
     soundEnabled = !soundEnabled;
@@ -2814,14 +2878,16 @@
     const popScale = t < 1 ? 0.85 + 0.22 * Math.sin(t * Math.PI) + 0.15 * t : 1;
 
     c.save();
-    c.font = '700 14px ui-rounded, system-ui, -apple-system, sans-serif';
-    const padX = 14;
-    const padY = 9;
-    const lineH = 19;
+    const isShort = h < 340;
+    const fontSize = isShort ? 12 : w < 420 ? 13 : 14;
+    c.font = `700 ${fontSize}px ui-rounded, system-ui, -apple-system, sans-serif`;
+    const padX = isShort ? 10 : 14;
+    const padY = isShort ? 6 : 9;
+    const lineH = fontSize + 5;
 
-    const isWide = w >= 540;
-    let maxW = isWide ? Math.min(250, w - (cx + 100)) : Math.min(340, w - 28);
-    maxW = Math.max(130, maxW);
+    const isWide = w >= 520 || isShort;
+    let maxW = isWide ? Math.min(250, w - (cx + 88 * sceneScale)) : Math.min(340, w - 24);
+    maxW = Math.max(120, maxW);
     const words = speech.text.split(' ');
     const lines = [];
     let line = '';
@@ -2836,10 +2902,10 @@
     }
     if (line) lines.push(line);
     const longest = lines.reduce((m, l) => Math.max(m, c.measureText(l).width), 0);
-    const bw = Math.min(maxW, Math.max(110, longest + padX * 2));
+    const bw = Math.min(maxW, Math.max(104, longest + padX * 2));
     const bh = lines.length * lineH + padY * 2;
-    const bx = isWide ? cx + 82 : (w - bw) / 2;
-    const by = isWide ? Math.max(24, h - 256 - bh / 2) : 14;
+    const bx = isWide ? Math.min(w - bw - 10, cx + 68 * sceneScale) : (w - bw) / 2;
+    const by = isWide ? Math.max(10, Math.min(h - bh - 12, pawY - 40 * sceneScale - bh / 2)) : 10;
 
     c.translate(isWide ? bx : cx, by + bh / 2);
     c.scale(popScale, popScale);
@@ -2960,17 +3026,18 @@
 
     if (state === 'playing') {
       const sp = getSpeedCfg();
-      const inSweetZone = ball.vy > 0 && Math.abs(ball.y - pawY) <= sp.goodDist;
+      const goodWin = Math.max(46, sp.goodDist * sceneScale);
+      const inSweetZone = ball.vy > 0 && Math.abs(ball.y - pawY) <= goodWin;
       if (inSweetZone && bobi.mood !== 'perfect') bobi.mood = 'excited';
       else if (!inSweetZone && bobi.mood === 'excited') bobi.mood = 'happy';
 
-      const g = currentGravity();
+      const g = currentGravity() * Math.max(0.75, Math.min(1.05, sceneScale + 0.1));
       ball.vy += g * dt;
       ball.y += ball.vy * dt;
       ball.angle += ball.spin * dt;
       ball.squash = Math.max(0, ball.squash - dt * 2.2);
 
-      const heightFactor = Math.max(0, Math.min(1, (pawY - ball.y) / 160));
+      const heightFactor = Math.max(0, Math.min(1, (pawY - ball.y) / (160 * sceneScale)));
       ball.x = cx + Math.sin(globalTime * 2.6 + ball.swayPhase) * ball.swayAmp * heightFactor;
 
       ball.trail.push({ x: ball.x, y: ball.y });
@@ -2981,7 +3048,7 @@
       }
     } else if (state === 'ready') {
       ball.x = cx + Math.sin(globalTime * 2.1) * 1.5;
-      ball.y = pawY - 46 + Math.sin(globalTime * 3.4) * 4;
+      ball.y = idleBallY() + Math.sin(globalTime * 3.4) * 3.5 * sceneScale;
       ball.angle += dt * 0.7;
       ball.trail.length = 0;
     } else if (state === 'gameover') {
@@ -3008,24 +3075,26 @@
     // Timing Ring
     if (state !== 'gameover') {
       const sp = getSpeedCfg();
+      const perfWin = Math.max(18, sp.perfectDist * sceneScale);
+      const goodWin = Math.max(46, sp.goodDist * sceneScale);
       if (state === 'ready') {
         const pulse = 0.5 + 0.5 * Math.sin(globalTime * 4.2);
         ctx.save();
         ctx.strokeStyle = pal.ringIdle;
         ctx.globalAlpha = 0.4 + pulse * 0.35;
-        ctx.lineWidth = 2.8;
+        ctx.lineWidth = 2.6;
         ctx.setLineDash([7, 5]);
         ctx.beginPath();
-        ctx.arc(cx, pawY - 46, ballRadius + 10 + pulse * 5, 0, Math.PI * 2);
+        ctx.arc(cx, idleBallY(), ballRadius + 8 * sceneScale + pulse * 5, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       } else if (ball.vy > 0) {
         const dy = ball.y - pawY;
         const dist = Math.abs(dy);
-        const inPerfect = dist <= sp.perfectDist;
-        const inGood = dist <= sp.goodDist;
+        const inPerfect = dist <= perfWin;
+        const inGood = dist <= goodWin;
         ctx.save();
-        const baseR = ballRadius + 7;
+        const baseR = ballRadius + 6 * sceneScale;
         ctx.fillStyle = inPerfect
           ? 'rgba(16, 185, 129, 0.24)'
           : inGood
@@ -3041,19 +3110,19 @@
         ctx.arc(cx, pawY, baseR, 0, Math.PI * 2);
         ctx.stroke();
 
-        if (dy < 30 && dy > -200) {
-          const t = Math.max(0, Math.min(1, -dy / 180));
+        if (dy < 30 && dy > -200 * sceneScale) {
+          const t = Math.max(0, Math.min(1, -dy / (180 * sceneScale)));
           ctx.lineWidth = inPerfect ? 3.2 : 2.4;
           ctx.globalAlpha = inPerfect ? 0.96 : 0.25 + (1 - t) * 0.65;
           ctx.beginPath();
-          ctx.arc(cx, pawY, baseR + t * 58, 0, Math.PI * 2);
+          ctx.arc(cx, pawY, baseR + t * 50 * sceneScale, 0, Math.PI * 2);
           ctx.stroke();
         }
         ctx.restore();
       }
     }
 
-    drawBobi(ctx, pal, cx, groundY + 4, 1.08, ball.x, ball.y, false);
+    drawBobi(ctx, pal, cx, groundY + 3, sceneScale, ball.x, ball.y, false);
 
     // Ball ground shadow
     const height = Math.max(0, groundY - (ball.y + ballRadius));
@@ -3094,17 +3163,18 @@
 
     if (state === 'ready') {
       const pulse = 0.5 + 0.5 * Math.sin(globalTime * 4);
-      const text = 'Başlamak için ekrana dokun / Boşluk 🏐';
+      const isTight = w < 380 || h < 280;
+      const text = isTight ? 'Başlamak için dokun! 🏐' : 'Başlamak için ekrana dokun / Boşluk 🏐';
       ctx.save();
-      ctx.font = '700 14px ui-rounded, system-ui, sans-serif';
+      ctx.font = `700 ${isTight ? 12 : 14}px ui-rounded, system-ui, sans-serif`;
       const tw = ctx.measureText(text).width;
-      const rw = tw + 28;
-      const rh = 34;
+      const rw = Math.min(w - 16, tw + 24);
+      const rh = isTight ? 26 : 32;
       const rx = cx - rw / 2;
-      const ry = h - 42;
-      ctx.globalAlpha = 0.85 + pulse * 0.15;
+      const ry = h - rh - 6;
+      ctx.globalAlpha = 0.88 + pulse * 0.12;
       ctx.fillStyle = pal.hintBg;
-      drawRoundedRect(ctx, rx, ry, rw, rh, 17);
+      drawRoundedRect(ctx, rx, ry, rw, rh, rh / 2);
       ctx.fill();
       ctx.fillStyle = pal.hintText;
       ctx.textAlign = 'center';
@@ -3117,21 +3187,21 @@
   function drawPreview() {
     if (!studioOpen) return;
     const pal = getPalette();
-    const pgY = ph - 44;
+    const pgY = Math.round(ph - Math.max(12, 26 * pScale));
+    const bobiX = pw * 0.36;
+    const bx = pw * 0.74;
+    const by = pgY - Math.round(62 * pScale) + Math.sin(globalTime * 3.4) * (6 * pScale);
+    const br = Math.max(10, Math.round(20 * pScale));
     drawBackground(pCtx, pal, pw, ph, pgY, true);
-    drawBobi(pCtx, pal, pw * 0.36, pgY + 4, 0.92, pw * 0.72, ph * 0.42, true);
+    drawBobi(pCtx, pal, bobiX, pgY + 2, pScale, bx, by, true);
 
-    const bob = Math.sin(globalTime * 3.4) * 10;
-    const bx = pw * 0.73;
-    const by = ph * 0.44 + bob;
-    const br = 22;
     if (previewTrailTimer > 0 || app.custom.ballTrail !== 'classic') {
       const arcPts = [];
       for (let i = 0; i < 6; i++) {
         const t = (6 - i) * 0.14;
         arcPts.push({
-          x: bx - t * 28,
-          y: by + Math.sin(globalTime * 3.4 - t * 3.2) * 12
+          x: bx - t * (24 * pScale),
+          y: by + Math.sin(globalTime * 3.4 - t * 3.2) * (9 * pScale)
         });
       }
       drawTrail(pCtx, arcPts, br);
@@ -3168,6 +3238,9 @@
     ro.observe(stageContainer);
   }
   window.addEventListener('resize', () => {
+    if (!isSheetMode() && sideColumn.classList.contains('sheet-open')) {
+      sideColumn.classList.remove('sheet-open');
+    }
     updateMainLayout();
     if (studioOpen) updatePreviewLayout();
   });

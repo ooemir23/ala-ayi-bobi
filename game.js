@@ -7,6 +7,7 @@
   // DOM refs
   const scoreVal = document.getElementById('scoreVal');
   const bestVal = document.getElementById('bestVal');
+  const streakChip = document.getElementById('streakChip');
   const streakLabel = document.getElementById('streakLabel');
   const streakVal = document.getElementById('streakVal');
   const rewardsCountVal = document.getElementById('rewardsCountVal');
@@ -41,6 +42,10 @@
   const goScore = document.getElementById('goScore');
   const goBest = document.getElementById('goBest');
   const goPerfects = document.getElementById('goPerfects');
+  const goNextTeaser = document.getElementById('goNextTeaser');
+  const goNextLabel = document.getElementById('goNextLabel');
+  const goNextFrac = document.getElementById('goNextFrac');
+  const goNextFill = document.getElementById('goNextFill');
   const goUnlocksBox = document.getElementById('goUnlocksBox');
   const goUnlocksList = document.getElementById('goUnlocksList');
   const goWearBtn = document.getElementById('goWearBtn');
@@ -61,6 +66,7 @@
   const sumDailyStreak = document.getElementById('sumDailyStreak');
   const leaderboardList = document.getElementById('leaderboardList');
   const resetBoardBtn = document.getElementById('resetBoardBtn');
+  const resetAllBtn = document.getElementById('resetAllBtn');
   const rewardRoadmapList = document.getElementById('rewardRoadmapList');
   const dailyStreakTitle = document.getElementById('dailyStreakTitle');
   const dailyStreakSub = document.getElementById('dailyStreakSub');
@@ -73,8 +79,12 @@
 
   const studioModal = document.getElementById('studioModal');
   const studioProgressPill = document.getElementById('studioProgressPill');
+  const filterAllBtn = document.getElementById('filterAllBtn');
+  const filterUnlockedBtn = document.getElementById('filterUnlockedBtn');
   const studioRandomBtn = document.getElementById('studioRandomBtn');
   const studioDoneBtn = document.getElementById('studioDoneBtn');
+  const studioToRewardsBtn = document.getElementById('studioToRewardsBtn');
+  const studioToBoardBtn = document.getElementById('studioToBoardBtn');
   const previewCanvas = document.getElementById('previewCanvas');
   const pCtx = previewCanvas.getContext('2d');
   const studioSpeech = document.getElementById('studioSpeech');
@@ -528,10 +538,12 @@
   let globalTime = 0;
   let studioOpen = false;
   let activeStudioTab = 'bear';
+  let studioFilterUnlocked = false;
   let pausedFromPlaying = false;
   let tabPaused = false;
   let previewTrailTimer = 0;
   let resetConfirmTimer = null;
+  let resetAllConfirmTimer = null;
 
   // Dimensions
   let w = 640;
@@ -552,7 +564,7 @@
   }
 
   function isSheetMode() {
-    return window.innerWidth <= 959 || window.innerHeight <= 519;
+    return window.innerWidth <= 1023 || window.innerHeight <= 519;
   }
 
   const ball = {
@@ -695,15 +707,16 @@
     headerPlayerName.textContent = getPlayerName();
     scoreVal.textContent = String(score);
     bestVal.textContent = String(app.stats.bestScore);
-    streakLabel.textContent = perfectStreak >= 2 ? '🔥 Seri' : 'Seri';
+    streakChip.classList.toggle('hidden', perfectStreak < 1);
+    streakLabel.textContent = perfectStreak >= 2 ? '🔥 Seri' : '✨ Seri';
     streakVal.textContent = String(perfectStreak);
     const unlockedCount = app.stats.unlockedRewardIds.length;
     rewardsCountVal.textContent = `${unlockedCount}/${D.REWARDS.length}`;
-    studioProgressPill.textContent = `🎁 ${unlockedCount}/${D.REWARDS.length} Ödül Açık`;
+    studioProgressPill.textContent = `🎁 ${unlockedCount}/${D.REWARDS.length}`;
 
     if (app.unseenRewardCount > 0) {
       studioNewBadge.classList.remove('hidden');
-      studioNewBadge.textContent = app.unseenRewardCount > 1 ? `${app.unseenRewardCount} YENİ` : 'YENİ!';
+      studioNewBadge.textContent = app.unseenRewardCount > 1 ? `${app.unseenRewardCount} YENİ` : 'YENİ';
     } else {
       studioNewBadge.classList.add('hidden');
     }
@@ -1124,6 +1137,19 @@
     goPerfects.textContent = String(roundPerfects);
     goNameInput.value = getPlayerName();
 
+    const nextR = getNextLockedReward();
+    if (nextR) {
+      const prog = getRewardProgress(nextR, score, perfectStreak);
+      const rem = Math.max(1, prog.max - prog.cur);
+      const unit = nextR.type === 'totalHits' ? 'pas' : nextR.type === 'bestPerfectStreak' ? 'seri' : 'skor';
+      goNextTeaser.classList.remove('hidden');
+      goNextLabel.textContent = `🎁 Sıradaki ${nextR.emoji} ${nextR.title}: ${rem} ${unit} kaldı!`;
+      goNextFrac.textContent = `${prog.cur}/${prog.max}`;
+      goNextFill.style.width = `${Math.round(prog.ratio * 100)}%`;
+    } else {
+      goNextTeaser.classList.add('hidden');
+    }
+
     if (roundNewUnlocks.length > 0) {
       goUnlocksBox.classList.remove('hidden');
       goUnlocksList.innerHTML = '';
@@ -1275,14 +1301,13 @@
     }
   }
 
-  // Customization Studio
+  // Redesigned Bobi Dolabı (5 equal-width logical tabs)
   const STUDIO_TABS = [
     { id: 'bear', label: '🐻 Ayı' },
-    { id: 'outfit', label: '👕 Kıyafet' },
-    { id: 'acc', label: '🎀 Süs' },
+    { id: 'outfit', label: '👕 Giyim' },
+    { id: 'acc', label: '👑 Süs' },
     { id: 'ball', label: '🏐 Top' },
-    { id: 'arena', label: '🏟️ Arena' },
-    { id: 'fx', label: '✨ Efekt' }
+    { id: 'arena', label: '🏖️ Saha' }
   ];
 
   function switchSideTab(target) {
@@ -1368,41 +1393,64 @@
     });
   }
 
-  function makeOptChip(key, value, label, reactKey, previewKind, swatchHex) {
+  function makeItemCard(key, value, label, reactKey, previewKind, opts) {
     const unlocked = isUnlocked(key, value);
     const active = app.custom[key] === value;
     const reward = !unlocked ? findRewardForItem(key, value) : null;
 
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'opt-chip' + (active ? ' active' : '') + (!unlocked ? ' locked' : '');
+    btn.className = 'item-card' + (active ? ' active' : '') + (!unlocked ? ' locked' : '');
     btn.setAttribute('aria-pressed', String(active));
 
-    const top = document.createElement('span');
-    top.className = 'opt-chip-top';
-    if (swatchHex) {
-      const sw = document.createElement('span');
-      sw.className = 'swatch';
-      sw.style.backgroundColor = swatchHex;
-      top.appendChild(sw);
-    }
-    const lbl = document.createElement('span');
-    lbl.textContent = label;
-    top.appendChild(lbl);
+    // Top-right status badge
     if (active) {
       const ck = document.createElement('span');
-      ck.className = 'opt-chip-check';
+      ck.className = 'card-badge';
       ck.textContent = '✓';
-      top.appendChild(ck);
+      btn.appendChild(ck);
+    } else if (!unlocked) {
+      const lk = document.createElement('span');
+      lk.className = 'card-badge';
+      lk.textContent = '🔒';
+      btn.appendChild(lk);
     }
-    btn.appendChild(top);
 
+    // Visual (color swatch or big emoji)
+    if (opts && opts.swatchHex) {
+      const sw = document.createElement('span');
+      sw.className = 'item-visual-swatch';
+      sw.style.backgroundColor = opts.swatchHex;
+      btn.appendChild(sw);
+    } else {
+      const em = document.createElement('span');
+      em.className = 'item-visual-emoji';
+      em.textContent = (opts && opts.emoji) || '✨';
+      btn.appendChild(em);
+    }
+
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'item-name';
+    nameSpan.textContent = label;
+    btn.appendChild(nameSpan);
+
+    // Locked target & built-in progress bar
     if (!unlocked && reward) {
       const prog = getRewardProgress(reward, score, perfectStreak);
-      const lr = document.createElement('span');
-      lr.className = 'lock-req';
-      lr.textContent = `🔒 ${reward.reqLabel} (${prog.cur}/${prog.max})`;
-      btn.appendChild(lr);
+      const meta = document.createElement('div');
+      meta.className = 'item-lock-meta';
+      const lbl = document.createElement('span');
+      lbl.className = 'item-lock-label';
+      lbl.textContent = `${reward.reqLabel} • ${prog.cur}/${prog.max}`;
+      const track = document.createElement('div');
+      track.className = 'progress-track progress-track-xs';
+      const fill = document.createElement('div');
+      fill.className = 'progress-fill';
+      fill.style.width = `${Math.round(prog.ratio * 100)}%`;
+      track.appendChild(fill);
+      meta.appendChild(lbl);
+      meta.appendChild(track);
+      btn.appendChild(meta);
     }
 
     btn.addEventListener('click', () => {
@@ -1412,8 +1460,13 @@
         void btn.offsetWidth;
         btn.classList.add('shake');
         const prog = reward ? getRewardProgress(reward, score, perfectStreak) : null;
-        const reqTxt = reward ? `${reward.reqLabel} (${prog.cur}/${prog.max})` : 'özel hedef';
-        say(`🔒 "${label}" için ${reqTxt} gerekiyor ${getPlayerName()}! Kolayca yaparsın! 💪`, true);
+        if (reward && prog) {
+          const rem = Math.max(1, prog.max - prog.cur);
+          const unit = reward.type === 'totalHits' ? 'pas' : reward.type === 'bestPerfectStreak' ? 'seri' : 'skor';
+          say(`🔒 "${label}" için ${rem} ${unit} daha gerekli! (${prog.cur}/${prog.max})`, true);
+        } else {
+          say(`🔒 "${label}" henüz kilitli ${getPlayerName()}!`, true);
+        }
         bobi.earWiggle = 0.28;
         return;
       }
@@ -1437,139 +1490,200 @@
     return wrap;
   }
 
+  function appendFilteredGrid(parent, title, items, gridClass) {
+    const list = studioFilterUnlocked ? items.filter((it) => isUnlocked(it.key, it.value)) : items;
+    const sec = makeSectionEl(title);
+    const grid = document.createElement('div');
+    grid.className = 'cards-grid ' + (gridClass || '');
+    if (!list.length) {
+      const note = document.createElement('div');
+      note.className = 'empty-filter-note';
+      note.textContent = 'Bu bölümde henüz açık ödül yok. "Tümü" ile hedefleri görebilirsin! 🎁';
+      grid.appendChild(note);
+    } else {
+      list.forEach((it) => {
+        grid.appendChild(makeItemCard(it.key, it.value, it.label, it.reactKey, it.previewKind, it.opts));
+      });
+    }
+    sec.appendChild(grid);
+    parent.appendChild(sec);
+  }
+
   function renderStudioOptions() {
     const prevScroll = studioOptionsArea.scrollTop;
     studioOptionsArea.innerHTML = '';
 
     if (activeStudioTab === 'bear') {
-      const furSec = makeSectionEl('Kürk Rengi');
-      const furGrid = document.createElement('div');
-      furGrid.className = 'opt-grid';
-      Object.keys(D.FUR_PRESETS).forEach((id) => {
-        const p = D.FUR_PRESETS[id];
-        furGrid.appendChild(makeOptChip('fur', id, p.label, 'reactBear', 'bear', p.main));
-      });
-      furSec.appendChild(furGrid);
-      studioOptionsArea.appendChild(furSec);
+      appendFilteredGrid(
+        studioOptionsArea,
+        'Kürk Rengi',
+        Object.keys(D.FUR_PRESETS).map((id) => ({
+          key: 'fur',
+          value: id,
+          label: D.FUR_PRESETS[id].label,
+          reactKey: 'reactBear',
+          previewKind: 'bear',
+          opts: { swatchHex: D.FUR_PRESETS[id].main }
+        }))
+      );
+      appendFilteredGrid(
+        studioOptionsArea,
+        'Yanaklar',
+        D.CHEEK_PRESETS.map((c) => ({
+          key: 'cheeks',
+          value: c.id,
+          label: c.label,
+          reactKey: 'reactBear',
+          previewKind: 'bear',
+          opts: { emoji: c.emoji }
+        })),
+        'cards-grid-4'
+      );
 
-      const cheekSec = makeSectionEl('Yanaklar');
-      const cheekGrid = document.createElement('div');
-      cheekGrid.className = 'opt-grid opt-grid-4';
-      D.CHEEK_PRESETS.forEach((c) => {
-        cheekGrid.appendChild(makeOptChip('cheeks', c.id, c.label, 'reactBear', 'bear'));
-      });
-      cheekSec.appendChild(cheekGrid);
-      studioOptionsArea.appendChild(cheekSec);
-
-      const nameSec = makeSectionEl('Oyuncu Adı (Bobi sana böyle seslenir)');
-      const wrap = document.createElement('div');
-      wrap.className = 'studio-name-wrap';
+      const nameSec = makeSectionEl('Oyuncu Adı');
       const input = document.createElement('input');
       input.type = 'text';
       input.maxLength = 16;
       input.value = app.custom.playerName;
       input.placeholder = 'Ala';
       input.className = 'text-input';
+      input.style.width = '100%';
       input.addEventListener('input', () => {
         app.custom.playerName = input.value;
         saveAppState();
         updateHud();
-        say(`Merhaba ${getPlayerName()}! Çok tatlı isim! 🐻💛`);
+        say(`Merhaba ${getPlayerName()}! Çok tatlı isim! 🐻💛`, false);
       });
-      wrap.appendChild(input);
-      nameSec.appendChild(wrap);
+      nameSec.appendChild(input);
       studioOptionsArea.appendChild(nameSec);
     } else if (activeStudioTab === 'outfit') {
-      const stSec = makeSectionEl('Kıyafet Stili');
-      const stGrid = document.createElement('div');
-      stGrid.className = 'opt-grid';
-      D.OUTFIT_STYLES.forEach((o) => {
-        stGrid.appendChild(makeOptChip('outfit', o.id, o.label, 'reactOutfit', 'outfit'));
-      });
-      stSec.appendChild(stGrid);
-      studioOptionsArea.appendChild(stSec);
-
-      const colSec = makeSectionEl('Kıyafet Rengi');
-      const colGrid = document.createElement('div');
-      colGrid.className = 'opt-grid';
-      Object.keys(D.OUTFIT_COLORS).forEach((id) => {
-        const c = D.OUTFIT_COLORS[id];
-        colGrid.appendChild(makeOptChip('outfitColor', id, c.label, 'reactOutfit', 'outfit', c.main));
-      });
-      colSec.appendChild(colGrid);
-      studioOptionsArea.appendChild(colSec);
+      appendFilteredGrid(
+        studioOptionsArea,
+        'Kıyafet Stili',
+        D.OUTFIT_STYLES.map((o) => ({
+          key: 'outfit',
+          value: o.id,
+          label: o.label,
+          reactKey: 'reactOutfit',
+          previewKind: 'outfit',
+          opts: { emoji: o.emoji }
+        }))
+      );
+      appendFilteredGrid(
+        studioOptionsArea,
+        'Kıyafet Rengi',
+        Object.keys(D.OUTFIT_COLORS).map((id) => ({
+          key: 'outfitColor',
+          value: id,
+          label: D.OUTFIT_COLORS[id].label,
+          reactKey: 'reactOutfit',
+          previewKind: 'outfit',
+          opts: { swatchHex: D.OUTFIT_COLORS[id].main }
+        }))
+      );
     } else if (activeStudioTab === 'acc') {
-      const hatSec = makeSectionEl('Şapka & Saç Aksesuarı');
-      const hatGrid = document.createElement('div');
-      hatGrid.className = 'opt-grid';
-      D.HAT_OPTIONS.forEach((hOpt) => {
-        hatGrid.appendChild(makeOptChip('hat', hOpt.id, hOpt.label, 'reactAcc', 'acc'));
-      });
-      hatSec.appendChild(hatGrid);
-      studioOptionsArea.appendChild(hatSec);
-
-      const glSec = makeSectionEl('Gözlük');
-      const glGrid = document.createElement('div');
-      glGrid.className = 'opt-grid opt-grid-4';
-      D.GLASSES_OPTIONS.forEach((g) => {
-        glGrid.appendChild(makeOptChip('glasses', g.id, g.label, 'reactAcc', 'acc'));
-      });
-      glSec.appendChild(glGrid);
-      studioOptionsArea.appendChild(glSec);
+      appendFilteredGrid(
+        studioOptionsArea,
+        'Şapka & Saç Aksesuarı',
+        D.HAT_OPTIONS.map((hOpt) => ({
+          key: 'hat',
+          value: hOpt.id,
+          label: hOpt.label,
+          reactKey: 'reactAcc',
+          previewKind: 'acc',
+          opts: { emoji: hOpt.emoji }
+        }))
+      );
+      appendFilteredGrid(
+        studioOptionsArea,
+        'Gözlük',
+        D.GLASSES_OPTIONS.map((g) => ({
+          key: 'glasses',
+          value: g.id,
+          label: g.label,
+          reactKey: 'reactAcc',
+          previewKind: 'acc',
+          opts: { emoji: g.emoji }
+        })),
+        'cards-grid-4'
+      );
     } else if (activeStudioTab === 'ball') {
-      const bSec = makeSectionEl('Voleybol Topu');
-      const bGrid = document.createElement('div');
-      bGrid.className = 'opt-grid';
-      D.BALL_OPTIONS.forEach((b) => {
-        bGrid.appendChild(makeOptChip('ballStyle', b.id, b.label, 'reactBall', 'ball'));
-      });
-      bSec.appendChild(bGrid);
-      studioOptionsArea.appendChild(bSec);
-
-      const tSec = makeSectionEl('Top İzi');
-      const tGrid = document.createElement('div');
-      tGrid.className = 'opt-grid opt-grid-4';
-      D.TRAIL_OPTIONS.forEach((tr) => {
-        tGrid.appendChild(makeOptChip('ballTrail', tr.id, tr.label, 'reactBall', 'trail'));
-      });
-      tSec.appendChild(tGrid);
-      studioOptionsArea.appendChild(tSec);
+      appendFilteredGrid(
+        studioOptionsArea,
+        'Voleybol Topu',
+        D.BALL_OPTIONS.map((b) => ({
+          key: 'ballStyle',
+          value: b.id,
+          label: b.label,
+          reactKey: 'reactBall',
+          previewKind: 'ball',
+          opts: { emoji: b.emoji }
+        }))
+      );
+      appendFilteredGrid(
+        studioOptionsArea,
+        'Top İzi',
+        D.TRAIL_OPTIONS.map((tr) => ({
+          key: 'ballTrail',
+          value: tr.id,
+          label: tr.label,
+          reactKey: 'reactBall',
+          previewKind: 'trail',
+          opts: { emoji: tr.emoji }
+        })),
+        'cards-grid-4'
+      );
+      appendFilteredGrid(
+        studioOptionsArea,
+        'Vuruş Efekti',
+        D.HIT_EFFECT_OPTIONS.map((f) => ({
+          key: 'hitEffect',
+          value: f.id,
+          label: f.label,
+          reactKey: 'reactFx',
+          previewKind: 'fx',
+          opts: { emoji: f.emoji }
+        })),
+        'cards-grid-4'
+      );
     } else if (activeStudioTab === 'arena') {
-      const aSec = makeSectionEl('Arena');
-      const aGrid = document.createElement('div');
-      aGrid.className = 'opt-grid';
-      D.ARENA_OPTIONS.forEach((a) => {
-        aGrid.appendChild(makeOptChip('arena', a.id, a.label, 'reactArena', 'arena'));
-      });
-      aSec.appendChild(aGrid);
-      studioOptionsArea.appendChild(aSec);
-
-      const atSec = makeSectionEl('Atmosfer');
-      const atGrid = document.createElement('div');
-      atGrid.className = 'opt-grid opt-grid-4';
-      D.ATMOSPHERE_OPTIONS.forEach((at) => {
-        atGrid.appendChild(makeOptChip('atmosphere', at.id, at.label, 'reactArena', 'arena'));
-      });
-      atSec.appendChild(atGrid);
-      studioOptionsArea.appendChild(atSec);
-    } else if (activeStudioTab === 'fx') {
-      const fxSec = makeSectionEl('Vuruş Efekti');
-      const fxGrid = document.createElement('div');
-      fxGrid.className = 'opt-grid opt-grid-2';
-      D.HIT_EFFECT_OPTIONS.forEach((f) => {
-        fxGrid.appendChild(makeOptChip('hitEffect', f.id, f.label, 'reactFx', 'fx'));
-      });
-      fxSec.appendChild(fxGrid);
-      studioOptionsArea.appendChild(fxSec);
-
-      const spSec = makeSectionEl('Oyun Hızı');
-      const spGrid = document.createElement('div');
-      spGrid.className = 'opt-grid';
-      D.SPEED_OPTIONS.forEach((s) => {
-        spGrid.appendChild(makeOptChip('speed', s.id, s.label, 'reactFx', 'speed'));
-      });
-      spSec.appendChild(spGrid);
-      studioOptionsArea.appendChild(spSec);
+      appendFilteredGrid(
+        studioOptionsArea,
+        'Arena',
+        D.ARENA_OPTIONS.map((a) => ({
+          key: 'arena',
+          value: a.id,
+          label: a.label,
+          reactKey: 'reactArena',
+          previewKind: 'arena',
+          opts: { emoji: a.emoji }
+        }))
+      );
+      appendFilteredGrid(
+        studioOptionsArea,
+        'Atmosfer',
+        D.ATMOSPHERE_OPTIONS.map((at) => ({
+          key: 'atmosphere',
+          value: at.id,
+          label: at.label,
+          reactKey: 'reactArena',
+          previewKind: 'arena',
+          opts: { emoji: at.emoji }
+        })),
+        'cards-grid-4'
+      );
+      appendFilteredGrid(
+        studioOptionsArea,
+        'Oyun Hızı',
+        D.SPEED_OPTIONS.map((s) => ({
+          key: 'speed',
+          value: s.id,
+          label: s.label,
+          reactKey: 'reactFx',
+          previewKind: 'speed',
+          opts: { emoji: s.emoji }
+        }))
+      );
     }
 
     studioOptionsArea.scrollTop = prevScroll;
@@ -1656,6 +1770,32 @@
   openStudioBtn.addEventListener('click', () => openStudio(true));
   studioDoneBtn.addEventListener('click', () => openStudio(false));
   studioRandomBtn.addEventListener('click', randomizeUnlocked);
+  filterAllBtn.addEventListener('click', () => {
+    studioFilterUnlocked = false;
+    filterAllBtn.classList.add('active');
+    filterAllBtn.setAttribute('aria-pressed', 'true');
+    filterUnlockedBtn.classList.remove('active');
+    filterUnlockedBtn.setAttribute('aria-pressed', 'false');
+    renderStudioOptions();
+    playPop();
+  });
+  filterUnlockedBtn.addEventListener('click', () => {
+    studioFilterUnlocked = true;
+    filterUnlockedBtn.classList.add('active');
+    filterUnlockedBtn.setAttribute('aria-pressed', 'true');
+    filterAllBtn.classList.remove('active');
+    filterAllBtn.setAttribute('aria-pressed', 'false');
+    renderStudioOptions();
+    playPop();
+  });
+  studioToRewardsBtn.addEventListener('click', () => {
+    openStudio(false);
+    openSideSheet('rewards');
+  });
+  studioToBoardBtn.addEventListener('click', () => {
+    openStudio(false);
+    openSideSheet('board');
+  });
   studioRoadmapBtn.addEventListener('click', () => {
     openStudio(false);
     openSideSheet('rewards');
@@ -1712,6 +1852,31 @@
     app.leaderboard = [];
     saveAppState();
     renderLeaderboard();
+    playPop();
+  });
+
+  resetAllBtn.addEventListener('click', () => {
+    if (!resetAllBtn.classList.contains('confirm')) {
+      resetAllBtn.classList.add('confirm');
+      resetAllBtn.textContent = 'Hepsini sil?';
+      clearTimeout(resetAllConfirmTimer);
+      resetAllConfirmTimer = setTimeout(() => {
+        resetAllBtn.classList.remove('confirm');
+        resetAllBtn.textContent = 'İlerlemeyi Sıfırla';
+      }, 3000);
+      return;
+    }
+    clearTimeout(resetAllConfirmTimer);
+    resetAllBtn.classList.remove('confirm');
+    resetAllBtn.textContent = 'İlerlemeyi Sıfırla';
+    const keepName = getPlayerName();
+    app = defaultState();
+    app.custom.playerName = keepName;
+    app.soundEnabled = soundEnabled;
+    saveAppState();
+    resetGame(false);
+    renderSideViews();
+    updateHud();
     playPop();
   });
 

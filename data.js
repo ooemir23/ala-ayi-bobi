@@ -11,19 +11,19 @@
   };
 
   const CHEEK_PRESETS = [
-    { id: 'blush', label: '😊 Allık' },
-    { id: 'stars', label: '✨ Yıldız' },
-    { id: 'hearts', label: '💖 Kalp' },
-    { id: 'freckles', label: '•• Çil' }
+    { id: 'blush', label: 'Allık', emoji: '😊' },
+    { id: 'stars', label: 'Yıldız', emoji: '✨' },
+    { id: 'hearts', label: 'Kalp', emoji: '💖' },
+    { id: 'freckles', label: 'Çil', emoji: '••' }
   ];
 
   const OUTFIT_STYLES = [
-    { id: 'jersey', label: 'Forma' },
-    { id: 'hoodie', label: 'Kapüşon' },
-    { id: 'hero', label: 'Süper' },
-    { id: 'royal', label: 'Kraliyet' },
-    { id: 'overalls', label: 'Tulum' },
-    { id: 'astro', label: 'Astronot' }
+    { id: 'jersey', label: 'Forma', emoji: '👕' },
+    { id: 'hoodie', label: 'Kapüşon', emoji: '🧥' },
+    { id: 'hero', label: 'Süper', emoji: '🦸' },
+    { id: 'royal', label: 'Kraliyet', emoji: '🤴' },
+    { id: 'overalls', label: 'Tulum', emoji: '👖' },
+    { id: 'astro', label: 'Astronot', emoji: '👨‍🚀' }
   ];
 
   const OUTFIT_COLORS = {
@@ -37,64 +37,64 @@
   };
 
   const HAT_OPTIONS = [
-    { id: 'headband', label: 'Bant' },
-    { id: 'crown', label: '👑 Taç' },
-    { id: 'cap', label: '🧢 Şapka' },
-    { id: 'bow', label: '🎀 Fiyonk' },
-    { id: 'flower', label: '🌸 Çiçek' },
-    { id: 'none', label: 'Yok' }
+    { id: 'headband', label: 'Bant', emoji: '🎗️' },
+    { id: 'crown', label: 'Altın Taç', emoji: '👑' },
+    { id: 'cap', label: 'Şapka', emoji: '🧢' },
+    { id: 'bow', label: 'Fiyonk', emoji: '🎀' },
+    { id: 'flower', label: 'Çiçek', emoji: '🌸' },
+    { id: 'none', label: 'Yok', emoji: '🐻' }
   ];
 
   const GLASSES_OPTIONS = [
-    { id: 'none', label: 'Yok' },
-    { id: 'shades', label: '🕶 Güneş' },
-    { id: 'stars', label: '⭐ Yıldız' },
-    { id: 'round', label: '👓 Yuvarlak' }
+    { id: 'none', label: 'Yok', emoji: '🙂' },
+    { id: 'shades', label: 'Güneş', emoji: '🕶' },
+    { id: 'stars', label: 'Yıldız', emoji: '⭐' },
+    { id: 'round', label: 'Yuvarlak', emoji: '👓' }
   ];
 
   const BALL_OPTIONS = [
-    { id: 'beach', label: 'Plaj' },
-    { id: 'rainbow', label: 'Gökkuşağı' },
-    { id: 'watermelon', label: 'Karpuz' },
-    { id: 'galaxy', label: 'Galaksi' },
-    { id: 'gold', label: 'Altın' },
-    { id: 'paw', label: 'Pati' }
+    { id: 'beach', label: 'Plaj', emoji: '🏐' },
+    { id: 'rainbow', label: 'Gökkuşağı', emoji: '🌈' },
+    { id: 'watermelon', label: 'Karpuz', emoji: '🍉' },
+    { id: 'galaxy', label: 'Galaksi', emoji: '🪐' },
+    { id: 'gold', label: 'Altın', emoji: '🥇' },
+    { id: 'paw', label: 'Pati', emoji: '🐾' }
   ];
 
   const TRAIL_OPTIONS = [
-    { id: 'classic', label: 'Klasik' },
-    { id: 'rainbow', label: 'Renkli' },
-    { id: 'stardust', label: 'Yıldız' },
-    { id: 'hearts', label: 'Kalp' }
+    { id: 'classic', label: 'Klasik', emoji: '⚪' },
+    { id: 'rainbow', label: 'Renkli', emoji: '🌈' },
+    { id: 'stardust', label: 'Yıldız Tozu', emoji: '✨' },
+    { id: 'hearts', label: 'Kalp', emoji: '💗' }
   ];
 
   const ARENA_OPTIONS = [
-    { id: 'beach', label: '🏖 Plaj' },
-    { id: 'park', label: '🌳 Park' },
-    { id: 'space', label: '🚀 Uzay' },
-    { id: 'candy', label: '🍬 Şeker' },
-    { id: 'snow', label: '❄️ Kar' },
-    { id: 'gym', label: '🏟 Salon' }
+    { id: 'beach', label: 'Plaj', emoji: '🏖' },
+    { id: 'park', label: 'Park', emoji: '🌳' },
+    { id: 'space', label: 'Uzay', emoji: '🚀' },
+    { id: 'candy', label: 'Şeker', emoji: '🍬' },
+    { id: 'snow', label: 'Kar', emoji: '❄️' },
+    { id: 'gym', label: 'Salon', emoji: '🏟' }
   ];
 
   const ATMOSPHERE_OPTIONS = [
-    { id: 'auto', label: 'Doğal' },
-    { id: 'sunset', label: 'Gün Bat.' },
-    { id: 'night', label: 'Gece' },
-    { id: 'festive', label: 'Şenlik' }
+    { id: 'auto', label: 'Doğal', emoji: '☀️' },
+    { id: 'sunset', label: 'Gün Bat.', emoji: '🌅' },
+    { id: 'night', label: 'Gece', emoji: '🌙' },
+    { id: 'festive', label: 'Şenlik', emoji: '🎊' }
   ];
 
   const HIT_EFFECT_OPTIONS = [
-    { id: 'stars', label: '✨ Yıldız' },
-    { id: 'hearts', label: '💖 Kalp' },
-    { id: 'rainbow', label: '🌈 Konfeti' },
-    { id: 'bubbles', label: '🫧 Balon' }
+    { id: 'stars', label: 'Yıldız', emoji: '✨' },
+    { id: 'hearts', label: 'Kalp', emoji: '💖' },
+    { id: 'rainbow', label: 'Konfeti', emoji: '🌈' },
+    { id: 'bubbles', label: 'Balon', emoji: '🫧' }
   ];
 
   const SPEED_OPTIONS = [
-    { id: 'chill', label: '🐢 Rahat', minG: 420, maxG: 1050, ramp: 16, perfectDist: 28, goodDist: 68 },
-    { id: 'normal', label: '🐻 Normal', minG: 500, maxG: 1380, ramp: 22, perfectDist: 22, goodDist: 56 },
-    { id: 'fast', label: '⚡ Hızlı', minG: 620, maxG: 1700, ramp: 28, perfectDist: 19, goodDist: 50 }
+    { id: 'chill', label: 'Rahat', emoji: '🐢', minG: 420, maxG: 1050, ramp: 16, perfectDist: 28, goodDist: 68 },
+    { id: 'normal', label: 'Normal', emoji: '🐻', minG: 500, maxG: 1380, ramp: 22, perfectDist: 22, goodDist: 56 },
+    { id: 'fast', label: 'Hızlı', emoji: '⚡', minG: 620, maxG: 1700, ramp: 28, perfectDist: 19, goodDist: 50 }
   ];
 
   const DEFAULT_CUSTOM = {
@@ -128,51 +128,63 @@
     speed: ['chill', 'normal', 'fast']
   };
 
-  // 16 rewarding milestones covering 100% of remaining customization items
+  // Rebalanced challenging reward curve calibrated to +1/+2/+3/+4/+5 scoring
   const REWARDS = [
     {
-      id: 'score_3',
+      id: 'score_15',
       title: 'İlk Kıvılcım',
       emoji: '🧢',
       type: 'bestScore',
-      target: 3,
-      reqLabel: '3 Skor',
+      target: 15,
+      reqLabel: '15 Skor',
       unlocks: [
         { key: 'hat', value: 'cap', label: '🧢 Şapka' },
         { key: 'outfitColor', value: 'yellow', label: '🟡 Sarı Renk' }
       ]
     },
     {
-      id: 'score_5',
+      id: 'score_30',
       title: 'Park Şampiyonu',
       emoji: '🌳',
       type: 'bestScore',
-      target: 5,
-      reqLabel: '5 Skor',
+      target: 30,
+      reqLabel: '30 Skor',
       unlocks: [
         { key: 'arena', value: 'park', label: '🌳 Park Sahası' },
         { key: 'outfitColor', value: 'emerald', label: '🟢 Yeşil Renk' }
       ]
     },
     {
-      id: 'score_8',
+      id: 'total_40',
+      title: 'Tatlı Pati',
+      emoji: '🎀',
+      type: 'totalHits',
+      target: 40,
+      reqLabel: '40 Toplam Pas',
+      unlocks: [
+        { key: 'hat', value: 'bow', label: '🎀 Fiyonk' },
+        { key: 'cheeks', value: 'hearts', label: '💖 Kalp Yanak' }
+      ]
+    },
+    {
+      id: 'score_50',
       title: 'Karpuz Partisi',
       emoji: '🍉',
       type: 'bestScore',
-      target: 8,
-      reqLabel: '8 Skor',
+      target: 50,
+      reqLabel: '50 Skor',
       unlocks: [
         { key: 'ballStyle', value: 'watermelon', label: '🍉 Karpuz Top' },
         { key: 'cheeks', value: 'stars', label: '✨ Yıldız Yanak' }
       ]
     },
     {
-      id: 'score_10',
+      id: 'score_75',
       title: 'Altın Taç!',
       emoji: '👑',
       type: 'bestScore',
-      target: 10,
-      reqLabel: '10 Skor',
+      target: 75,
+      reqLabel: '75 Skor',
       unlocks: [
         { key: 'hat', value: 'crown', label: '👑 Altın Taç' },
         { key: 'outfit', value: 'hoodie', label: '🧥 Kapüşonlu' },
@@ -180,48 +192,12 @@
       ]
     },
     {
-      id: 'total_15',
-      title: 'Tatlı Pati',
-      emoji: '🎀',
-      type: 'totalHits',
-      target: 15,
-      reqLabel: '15 Toplam Pas',
-      unlocks: [
-        { key: 'hat', value: 'bow', label: '🎀 Fiyonk' },
-        { key: 'cheeks', value: 'hearts', label: '💖 Kalp Yanak' }
-      ]
-    },
-    {
-      id: 'score_12',
-      title: 'Havalı Oyuncu',
-      emoji: '🕶',
-      type: 'bestScore',
-      target: 12,
-      reqLabel: '12 Skor',
-      unlocks: [
-        { key: 'glasses', value: 'shades', label: '🕶 Güneş Gözlüğü' },
-        { key: 'ballTrail', value: 'rainbow', label: '🌈 Renkli İz' }
-      ]
-    },
-    {
-      id: 'score_15',
-      title: 'Panda & Şeker!',
-      emoji: '🐼',
-      type: 'bestScore',
-      target: 15,
-      reqLabel: '15 Skor',
-      unlocks: [
-        { key: 'fur', value: 'panda', label: '🐼 Panda Bobi' },
-        { key: 'arena', value: 'candy', label: '🍬 Şeker Sahası' }
-      ]
-    },
-    {
-      id: 'total_30',
+      id: 'total_100',
       title: 'Çilek Sever',
       emoji: '🍓',
       type: 'totalHits',
-      target: 30,
-      reqLabel: '30 Toplam Pas',
+      target: 100,
+      reqLabel: '100 Toplam Pas',
       unlocks: [
         { key: 'fur', value: 'berry', label: '🍓 Çilek Kürk' },
         { key: 'ballStyle', value: 'paw', label: '🐾 Pati Top' },
@@ -229,37 +205,24 @@
       ]
     },
     {
-      id: 'score_18',
-      title: 'Gökkuşağı Yıldızı',
-      emoji: '🌈',
+      id: 'score_100',
+      title: 'Havalı Oyuncu',
+      emoji: '🕶',
       type: 'bestScore',
-      target: 18,
-      reqLabel: '18 Skor',
+      target: 100,
+      reqLabel: '100 Skor',
       unlocks: [
-        { key: 'ballStyle', value: 'rainbow', label: '🌈 Gökkuşağı Top' },
-        { key: 'hitEffect', value: 'hearts', label: '💖 Kalp Efekti' }
+        { key: 'glasses', value: 'shades', label: '🕶 Güneş Gözlüğü' },
+        { key: 'ballTrail', value: 'rainbow', label: '🌈 Renkli İz' }
       ]
     },
     {
-      id: 'score_20',
-      title: 'Süper Kahraman',
-      emoji: '🦸',
-      type: 'bestScore',
-      target: 20,
-      reqLabel: '20 Skor',
-      unlocks: [
-        { key: 'outfit', value: 'hero', label: '🦸 Süper Kıyafet' },
-        { key: 'atmosphere', value: 'sunset', label: '🌅 Gün Batımı' },
-        { key: 'outfitColor', value: 'navy', label: '🔵 Lacivert Renk' }
-      ]
-    },
-    {
-      id: 'perfect_3',
+      id: 'perfect_5',
       title: 'Tam İsabet Ustası',
       emoji: '🎯',
       type: 'bestPerfectStreak',
-      target: 3,
-      reqLabel: '3 Mükemmel Seri',
+      target: 5,
+      reqLabel: '5 Mükemmel Seri',
       unlocks: [
         { key: 'fur', value: 'cocoa', label: '🍫 Kakao Kürk' },
         { key: 'glasses', value: 'round', label: '👓 Yuvarlak Gözlük' },
@@ -267,12 +230,24 @@
       ]
     },
     {
-      id: 'total_50',
+      id: 'score_135',
+      title: 'Panda & Şeker!',
+      emoji: '🐼',
+      type: 'bestScore',
+      target: 135,
+      reqLabel: '135 Skor',
+      unlocks: [
+        { key: 'fur', value: 'panda', label: '🐼 Panda Bobi' },
+        { key: 'arena', value: 'candy', label: '🍬 Şeker Sahası' }
+      ]
+    },
+    {
+      id: 'total_200',
       title: 'Bahçe Dostu',
       emoji: '🌸',
       type: 'totalHits',
-      target: 50,
-      reqLabel: '50 Toplam Pas',
+      target: 200,
+      reqLabel: '200 Toplam Pas',
       unlocks: [
         { key: 'outfit', value: 'overalls', label: '👖 Tulum' },
         { key: 'hat', value: 'flower', label: '🌸 Çiçek Tacı' },
@@ -280,25 +255,37 @@
       ]
     },
     {
-      id: 'score_25',
-      title: 'Kutup Macerası',
-      emoji: '❄️',
+      id: 'score_175',
+      title: 'Gökkuşağı Yıldızı',
+      emoji: '🌈',
       type: 'bestScore',
-      target: 25,
-      reqLabel: '25 Skor',
+      target: 175,
+      reqLabel: '175 Skor',
       unlocks: [
-        { key: 'fur', value: 'polar', label: '🐻‍❄️ Kutup Ayısı' },
-        { key: 'arena', value: 'snow', label: '❄️ Kar Sahası' },
-        { key: 'atmosphere', value: 'night', label: '🌙 Gece' }
+        { key: 'ballStyle', value: 'rainbow', label: '🌈 Gökkuşağı Top' },
+        { key: 'hitEffect', value: 'hearts', label: '💖 Kalp Efekti' }
       ]
     },
     {
-      id: 'total_80',
+      id: 'score_220',
+      title: 'Süper Kahraman',
+      emoji: '🦸',
+      type: 'bestScore',
+      target: 220,
+      reqLabel: '220 Skor',
+      unlocks: [
+        { key: 'outfit', value: 'hero', label: '🦸 Süper Kıyafet' },
+        { key: 'atmosphere', value: 'sunset', label: '🌅 Gün Batımı' },
+        { key: 'outfitColor', value: 'navy', label: '🔵 Lacivert Renk' }
+      ]
+    },
+    {
+      id: 'total_350',
       title: 'Lavanta Rüyası',
       emoji: '💜',
       type: 'totalHits',
-      target: 80,
-      reqLabel: '80 Toplam Pas',
+      target: 350,
+      reqLabel: '350 Toplam Pas',
       unlocks: [
         { key: 'fur', value: 'lavender', label: '💜 Lavanta Kürk' },
         { key: 'glasses', value: 'stars', label: '⭐ Yıldız Gözlük' },
@@ -306,12 +293,25 @@
       ]
     },
     {
-      id: 'score_30',
+      id: 'score_275',
+      title: 'Kutup Macerası',
+      emoji: '❄️',
+      type: 'bestScore',
+      target: 275,
+      reqLabel: '275 Skor',
+      unlocks: [
+        { key: 'fur', value: 'polar', label: '🐻‍❄️ Kutup Ayısı' },
+        { key: 'arena', value: 'snow', label: '❄️ Kar Sahası' },
+        { key: 'atmosphere', value: 'night', label: '🌙 Gece' }
+      ]
+    },
+    {
+      id: 'score_350',
       title: 'Uzay Kaşifi',
       emoji: '🚀',
       type: 'bestScore',
-      target: 30,
-      reqLabel: '30 Skor',
+      target: 350,
+      reqLabel: '350 Skor',
       unlocks: [
         { key: 'arena', value: 'space', label: '🚀 Uzay Sahası' },
         { key: 'outfit', value: 'astro', label: '👨‍🚀 Astronot' },
@@ -319,13 +319,13 @@
       ]
     },
     {
-      id: 'champion',
+      id: 'champion_500',
       title: 'Büyük Şampiyon',
       emoji: '🏆',
       type: 'bestScoreOrTotal',
-      targetScore: 40,
-      targetTotal: 120,
-      reqLabel: '40 Skor veya 120 Pas',
+      targetScore: 500,
+      targetTotal: 600,
+      reqLabel: '500 Skor veya 600 Pas',
       unlocks: [
         { key: 'ballStyle', value: 'gold', label: '🥇 Altın Top' },
         { key: 'arena', value: 'gym', label: '🏟 Salon Sahası' },
@@ -337,9 +337,9 @@
   ];
 
   const DAILY_MISSIONS_POOL = [
-    { id: 'd_score_10', label: 'Tek oyunda 10 skor yap', metric: 'bestScoreToday', target: 10, emoji: '🏐' },
-    { id: 'd_hits_25', label: 'Bugün toplam 25 pas at', metric: 'hitsToday', target: 25, emoji: '🐾' },
-    { id: 'd_perf_3', label: 'Bugün 3 Mükemmel vuruş yap', metric: 'perfectsToday', target: 3, emoji: '✨' }
+    { id: 'd_score_40', label: 'Tek oyunda 40 skor yap', metric: 'bestScoreToday', target: 40, emoji: '🏐' },
+    { id: 'd_hits_60', label: 'Bugün toplam 60 pas at', metric: 'hitsToday', target: 60, emoji: '🐾' },
+    { id: 'd_perf_8', label: 'Bugün 8 Mükemmel vuruş yap', metric: 'perfectsToday', target: 8, emoji: '✨' }
   ];
 
   const DIALOGUE = {

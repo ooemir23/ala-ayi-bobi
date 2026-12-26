@@ -518,6 +518,7 @@
   // Game runtime state
   let state = 'ready'; // 'ready' | 'playing' | 'gameover'
   let score = 0;
+  let speedTier = 0;
   let perfectStreak = 0;
   let roundPerfects = 0;
   let isNewBestRun = false;
@@ -916,17 +917,24 @@
     return Math.min(sp.maxG, sp.minG + score * sp.ramp);
   }
 
+  function currentSpeedMultiplier() {
+    const sp = getSpeedCfg();
+    return Math.sqrt(currentGravity() / sp.minG);
+  }
+
   function launchBall(isPerfect, isFirstToss) {
+    const mult = currentSpeedMultiplier();
     const g = currentGravity() * Math.max(0.75, Math.min(1.05, sceneScale + 0.1));
-    const minApex = Math.max(32, Math.round(h * 0.14));
-    const maxApex = Math.max(minApex + 16, Math.round(h * 0.24));
+    const tighten = Math.min(0.08, (mult - 1) * 0.12);
+    const minApex = Math.max(32, Math.round(h * (0.14 + tighten)));
+    const maxApex = Math.max(minApex + 14, Math.round(h * (0.24 + tighten * 0.8)));
     const apexY = minApex + Math.random() * (maxApex - minApex);
     const rise = Math.max(Math.round(70 * sceneScale), pawY - apexY);
     const speed = Math.sqrt(2 * g * rise) * (isPerfect ? 1.03 : 1.0);
 
     ball.vy = -speed;
     ball.squash = isFirstToss ? 0.18 : isPerfect ? 0.34 : 0.24;
-    ball.spin = (Math.random() < 0.5 ? -1 : 1) * (isPerfect ? 5.2 : 3.4);
+    ball.spin = (Math.random() < 0.5 ? -1 : 1) * (isPerfect ? 5.2 : 3.4) * Math.min(1.8, mult);
     ball.swayAmp = (isFirstToss ? 12 : Math.min(38, 14 + score * 0.7)) * sceneScale;
     ball.swayPhase = Math.random() * Math.PI * 2;
   }
@@ -1005,6 +1013,7 @@
     state = 'ready';
     pausedFromPlaying = false;
     score = 0;
+    speedTier = 0;
     perfectStreak = 0;
     roundPerfects = 0;
     isNewBestRun = false;
@@ -1162,7 +1171,43 @@
       (ball.vy > 0 && ball.y > pawY && ball.y < groundY - ballRadius + 2);
 
     if (isPerfect || isGood) {
-      score += 1;
+      const prevScore = score;
+      let pointsEarned = 1;
+      let popupText = 'GÜZEL! +1';
+      let popupColor = '#fb923c';
+
+      if (isPerfect) {
+        perfectStreak += 1;
+        roundPerfects += 1;
+        app.stats.totalPerfects += 1;
+        app.stats.dailyState.perfectsToday += 1;
+        if (perfectStreak > app.stats.bestPerfectStreak) {
+          app.stats.bestPerfectStreak = perfectStreak;
+        }
+        if (perfectStreak >= 3) {
+          pointsEarned = 5;
+          popupText = 'SÜPER SERİ! +5 🌟';
+          popupColor = '#ec4899';
+        } else if (perfectStreak === 2) {
+          pointsEarned = 4;
+          popupText = 'MÜKEMMEL x2! +4 🔥';
+          popupColor = '#10b981';
+        } else {
+          pointsEarned = 3;
+          popupText = 'MÜKEMMEL! +3 ✨';
+          popupColor = '#10b981';
+        }
+      } else {
+        perfectStreak = 0;
+        const isGreat = dist <= goodWin * 0.65;
+        if (isGreat) {
+          pointsEarned = 2;
+          popupText = 'HARİKA! +2 ⭐';
+          popupColor = '#f59e0b';
+        }
+      }
+
+      score += pointsEarned;
       app.stats.totalHits += 1;
       app.stats.dailyState.hitsToday += 1;
       if (score > app.stats.dailyState.bestScoreToday) {
@@ -1173,16 +1218,16 @@
         isNewBestRun = true;
       }
 
-      if (isPerfect) {
-        perfectStreak += 1;
-        roundPerfects += 1;
-        app.stats.totalPerfects += 1;
-        app.stats.dailyState.perfectsToday += 1;
-        if (perfectStreak > app.stats.bestPerfectStreak) {
-          app.stats.bestPerfectStreak = perfectStreak;
-        }
-      } else {
-        perfectStreak = 0;
+      // Score bump animation
+      scoreVal.classList.remove('score-bump');
+      void scoreVal.offsetWidth;
+      scoreVal.classList.add('score-bump');
+
+      // Speed tier-up feedback every 15 points
+      const nextTier = Math.floor(score / 15);
+      if (nextTier > speedTier) {
+        speedTier = nextTier;
+        spawnPopup('⚡ HIZLANDI!', cx, Math.max(44, pawY - 82 * sceneScale), '#0ea5e9');
       }
 
       ball.y = Math.min(ball.y, pawY + 6);
@@ -1195,13 +1240,8 @@
       bobi.mood = isPerfect ? 'perfect' : 'happy';
       bobi.moodTimer = isPerfect ? 0.9 : 0.55;
 
-      spawnParticles(particles, ball.x, ball.y + ballRadius * 0.3, null, isPerfect ? 16 : 9);
-      spawnPopup(
-        isPerfect ? 'MÜKEMMEL! ✨' : dist <= goodWin * 0.68 ? 'HARİKA!' : 'GÜZEL!',
-        ball.x,
-        ball.y - ballRadius - 12,
-        isPerfect ? '#10b981' : '#f59e0b'
-      );
+      spawnParticles(particles, ball.x, ball.y + ballRadius * 0.3, null, isPerfect ? (perfectStreak >= 3 ? 22 : 16) : pointsEarned === 2 ? 12 : 9);
+      spawnPopup(popupText, ball.x, ball.y - ballRadius - 12, popupColor);
 
       playHit(isPerfect, score);
       vibrate(isPerfect ? [16, 24, 20] : 14);
@@ -1212,8 +1252,10 @@
       renderDailyMissions();
 
       if (app.stats.unlockedRewardIds.length === prevUnlockCount) {
-        const isMilestone = score > 0 && (score === 5 || score === 10 || score === 15 || score === 20 || (score > 20 && score % 10 === 0));
-        if (isMilestone) {
+        const MILESTONES = [10, 20, 30, 50, 75, 100];
+        const crossedFixed = MILESTONES.some((m) => prevScore < m && score >= m);
+        const crossedHigh = score > 100 && Math.floor(prevScore / 25) < Math.floor(score / 25);
+        if (crossedFixed || crossedHigh) {
           say(pickLine('milestone', { score }));
           spawnParticles(particles, cx, pawY - 22, 'rainbow', 18);
         } else if (isPerfect) {
@@ -3160,6 +3202,33 @@
     });
 
     drawSpeechBubble(ctx, pal);
+
+    // Live speed multiplier badge while playing
+    if (state === 'playing') {
+      const mult = currentSpeedMultiplier();
+      if (mult >= 1.12) {
+        const badgeText = `⚡ Hız ${mult.toFixed(1)}x`;
+        const badgeColor = mult >= 1.48 ? '#ef4444' : mult >= 1.28 ? '#f59e0b' : '#0ea5e9';
+        ctx.save();
+        ctx.font = '800 12px ui-rounded, system-ui, sans-serif';
+        const tw = ctx.measureText(badgeText).width;
+        const bw = tw + 18;
+        const bh = 26;
+        const bx = 10;
+        const by = 10;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+        drawRoundedRect(ctx, bx, by, bw, bh, 13);
+        ctx.fill();
+        ctx.strokeStyle = badgeColor;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = badgeColor;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(badgeText, bx + bw / 2, by + bh / 2);
+        ctx.restore();
+      }
+    }
 
     if (state === 'ready') {
       const pulse = 0.5 + 0.5 * Math.sin(globalTime * 4);

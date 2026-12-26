@@ -92,9 +92,9 @@
   ];
 
   const SPEED_OPTIONS = [
-    { id: 'chill', label: '🐢 Rahat', minG: 410, maxG: 620, ramp: 9, perfectDist: 28, goodDist: 68 },
-    { id: 'normal', label: '🐻 Normal', minG: 500, maxG: 780, ramp: 11.2, perfectDist: 22, goodDist: 56 },
-    { id: 'fast', label: '⚡ Hızlı', minG: 600, maxG: 940, ramp: 14, perfectDist: 19, goodDist: 50 }
+    { id: 'chill', label: '🐢 Rahat', minG: 420, maxG: 1050, ramp: 16, perfectDist: 28, goodDist: 68 },
+    { id: 'normal', label: '🐻 Normal', minG: 500, maxG: 1380, ramp: 22, perfectDist: 22, goodDist: 56 },
+    { id: 'fast', label: '⚡ Hızlı', minG: 620, maxG: 1700, ramp: 28, perfectDist: 19, goodDist: 50 }
   ];
 
   const DEFAULT_CUSTOM = {
